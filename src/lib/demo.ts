@@ -16,7 +16,7 @@ let mid = Date.now();
 const now = () => new Date().toISOString();
 const msg = (senderType: 'User' | 'Bot', messageText: string, extra: Partial<MessageDto> = {}): MessageDto => ({ messageId: ++mid, senderType, messageText, messageType: 'Text', sentAt: now(), ...extra });
 
-const GREETING = "Hi! I can price a printed carton for you. Tell me the size (L × W × H in mm), quantity and number of colours, e.g. **\"tuck-end box 120x80x40 mm, 5000 pcs, 4 colours on duplex\"**.";
+const GREETING = "Hi! I can price a corrugated box for you. Tell me the size (L × W × H in mm), quantity and number of colours, e.g. **\"RSC box 300x200x150 mm, 2000 pcs, 2 colours, 3 ply\"**.";
 
 function extract(text: string, s: Spec): Spec {
   const t = text.toLowerCase().replace(/,/g, '');
@@ -72,7 +72,7 @@ function reply(sess: Sess, text: string): BotResponse {
   }
   s.paperQuality ??= '3-ply corrugated'; s.boxStyle ??= 'RSC';
   const lines = [`**Box style:** ${s.boxStyle}`, `**Size:** ${s.length} × ${s.width} × ${s.height} mm`, `**Board:** ${s.paperQuality}`, `**Printing:** ${s.frontColors} colour${s.frontColors === 1 ? '' : 's'}`, `**Finish:** ${s.finishingType ?? 'None'}`, `**Quantity:** ${s.quantity!.toLocaleString('en-IN')} pcs`];
-  return { text: `Please check the specification:\n\n${lines.join('\n')}`, messageType: 'SpecificationCard', structuredData: { ...s, isComplete: true, missingFields: [] }, newState: 'ConfirmingSpecs', suggestedActions: ['CONFIRM', 'MODIFY'], tokenUsage: usage };
+  return { text: `Please check the specification:\n\n${lines.join('\n')}`, messageType: 'SpecificationCard', structuredData: { ...s, isComplete: true, missingFields: [], SuggestedActions: ['CONFIRM', 'MODIFY'] }, newState: 'ConfirmingSpecs', suggestedActions: ['CONFIRM', 'MODIFY'], tokenUsage: usage };
 }
 
 export const demoAdapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {
